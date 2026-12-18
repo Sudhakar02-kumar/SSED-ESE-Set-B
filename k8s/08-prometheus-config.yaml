@@ -1,0 +1,17 @@
+apiVersion: v1
+data:
+  alert-rules.yml: "groups:\n  - name: food-performance-alerts\n    interval: 15s\n
+    \   rules:\n      - alert: FoodOrderingHighP95Latency\n        expr: |\n          (histogram_quantile(0.95,
+    sum by (le) (rate(http_server_requests_seconds_bucket[5m]))) > 1)\n          and\n
+    \         (sum(rate(http_server_requests_seconds_count[5m])) > 0.1)\n        for:
+    2m\n        labels:\n          severity: warning\n        annotations:\n          summary:
+    \"High food ordering application latency\"\n          description: \"P95 latency
+    exceeds 1 second for 2 minutes with active request traffic.\"\r\n"
+  prometheus.yml: "global:\n  scrape_interval: 15s\n  evaluation_interval: 15s\n\nrule_files:\n
+    \ - /etc/prometheus/alert-rules.yml\n\nscrape_configs:\n  - job_name: food-backend\n
+    \   metrics_path: /actuator/prometheus\n    static_configs:\n      - targets:\n
+    \         - backend.food-ordering.svc.cluster.local:8080\r\n"
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: food-ordering
